@@ -1925,6 +1925,20 @@ class CreatePrintsTheIdsItMinted(StoreTestCase):
         self.create()
         self.assertEqual(3, len(self.subjects()))
 
+    def test_identical_problem_and_value_make_one_node_named_for_both(self):
+        # `bin/delegate` passes the goal as both when it has no separate problem.
+        _, stdout, _ = self.create(problem="Same text.", value="Same text.")
+        printed = self.minted(stdout)
+        self.assertEqual(printed["Canvas-Problem"], printed["Canvas-Expected-Value"])
+        root = ElementTree.parse(self.canvas_file()).getroot()
+        self.assertEqual(["Same text."], [node.text for node in root])
+        self.assertEqual(2, len(self.subjects()))
+
+    def test_distinct_problem_and_value_both_stay(self):
+        _, stdout, _ = self.create(problem="The problem.", value="The value.")
+        root = ElementTree.parse(self.canvas_file()).getroot()
+        self.assertEqual(["The problem.", "The value."], [node.text for node in root])
+
 
 class ReplaceCanProduceADifferentNodeType(VerbTestCase):
     """The spec's worked example, and the most consequential edit the tool
