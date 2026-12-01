@@ -2379,6 +2379,10 @@ def create(ledger_id, problem, expected_value, author=None):
     the distinction is carried outside the document, so the caller has to be
     told which id is which rather than made to go and look.
 
+    When the problem and the expected value are the same text, the canvas gets
+    one node, not two copies of it (two commits in all), and that one id is
+    returned as both. Distinct texts are always kept, two nodes each.
+
     So the two minted ids are returned beside the path and the sha — they are
     already in hand where they are minted, and discarding them was what made
     every caller's first command after `create` a `read`.
@@ -2437,6 +2441,10 @@ def create(ledger_id, problem, expected_value, author=None):
         (problem, "the problem this Canvas starts with"),
         (expected_value, "the expected value this Canvas starts with"),
     )
+    if problem == expected_value:
+        # One statement is one node: a caller with a single sentence for both
+        # (`bin/delegate` falls back to the goal) must not get it twice.
+        first_nodes = first_nodes[:1]
     minted = []
     for content, reason in first_nodes:
         node_id = mint(canvas_dir)
@@ -2454,7 +2462,8 @@ def create(ledger_id, problem, expected_value, author=None):
             base=sha,
         )
 
-    problem_id, value_id = minted
+    problem_id = minted[0]
+    value_id = minted[-1]
     return path, sha, problem_id, value_id
 
 
